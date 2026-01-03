@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Countdown 18 Maret 2026</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .card {
+            background: rgba(0,0,0,0.35);
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            width: 90%;
+            max-width: 420px;
+        }
+
+        .time {
+            display: flex;
+            margin-top: 20px;
+        }
+
+        .box {
+            flex: 1;
+            margin: 4px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 10px;
+            padding: 15px 5px;
+        }
+
+        .box span {
+            font-size: 26px;
+            font-weight: bold;
+        }
+
+        button {
+            margin-top: 15px;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            background: #ff9800;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .stop {
+            background: #ff5252;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card" id="card">
+    <h2>Hitung Mundur</h2>
+    <p>Menuju <b>18 Maret 2026</b></p>
+
+    <div class="time">
+        <div class="box"><span id="days">0</span><br>Hari</div>
+        <div class="box"><span id="hours">0</span><br>Jam</div>
+        <div class="box"><span id="minutes">0</span><br>Menit</div>
+        <div class="box"><span id="seconds">0</span><br>Detik</div>
+    </div>
+
+    <button onclick="enableNotification()">🔔 Aktifkan Notifikasi</button>
+    <button class="stop" id="stopBtn" onclick="stopAlarm()">🔕 Stop Alarm</button>
+</div>
+
+<audio id="alarm" loop>
+    <source src="https://actions.google.com/sounds/v1/alarms/alarm_clock.ogg">
+</audio>
+
+<script>
+    const targetDate = new Date("2026-03-18T00:00:00");
+    const alarm = document.getElementById("alarm");
+    const stopBtn = document.getElementById("stopBtn");
+
+    let notified = {
+        h7: false,
+        h1: false,
+        h0: false
+    };
+
+    function enableNotification() {
+        Notification.requestPermission().then(p => {
+            if (p === "granted") alert("Notifikasi aktif ✅");
+        });
+    }
+
+    function sendNotif(title, body) {
+        if (Notification.permission === "granted") {
+            new Notification(title, { body });
+        }
+    }
+
+    function stopAlarm() {
+        alarm.pause();
+        alarm.currentTime = 0;
+        stopBtn.style.display = "none";
+    }
+
+    function updateCountdown() {
+        const now = new Date();
+        const diff = targetDate - now;
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+
+        if (days === 7 && !notified.h7) {
+            sendNotif("⏰ H-7", "7 hari lagi menuju 18 Maret 2026");
+            notified.h7 = true;
+        }
+
+        if (days === 1 && !notified.h1) {
+            sendNotif("⏰ H-1", "Besok adalah 18 Maret 2026");
+            notified.h1 = true;
+        }
+
+        if (diff <= 0 && !notified.h0) {
+            sendNotif("🎉 HARI INI!", "18 Maret 2026");
+            alarm.play();
+            stopBtn.style.display = "block";
+            notified.h0 = true;
+            document.getElementById("card").innerHTML =
+                "<h1>🎉 HARI INI</h1><p>18 Maret 2026</p>";
+            document.getElementById("card").appendChild(stopBtn);
+            return;
+        }
+
+        if (diff > 0) {
+            document.getElementById("days").textContent = days;
+            document.getElementById("hours").textContent =
+                Math.floor(diff / (1000 * 60 * 60)) % 24;
+            document.getElementById("minutes").textContent =
+                Math.floor(diff / (1000 * 60)) % 60;
+            document.getElementById("seconds").textContent =
+                Math.floor(diff / 1000) % 60;
+        }
+    }
+
+    setInterval(updateCountdown, 1000);
+    updateCountdown();
+</script>
+
+</body>
+</html>
